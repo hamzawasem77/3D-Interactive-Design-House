@@ -1,0 +1,352 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #d8dee6;
+  color: #1c2430;
+  -webkit-font-smoothing: antialiased;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* Loading Overlay */
+#loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #f3f5f8 0%, #dde4ee 100%);
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+#loading-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 44px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(18px);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 60px rgba(20, 32, 52, 0.12);
+  min-width: 320px;
+}
+
+.loader-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #141c28;
+}
+
+.loader-sub {
+  font-size: 12.5px;
+  color: #5b6778;
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(20, 32, 52, 0.08);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #2c5282, #4b7bb5);
+  transition: width 0.25s ease;
+}
+
+/* Header badge */
+.hud-header {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: 0 10px 30px rgba(15, 25, 40, 0.10);
+  pointer-events: auto;
+}
+
+.hud-header h1 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #131c28;
+  line-height: 1.25;
+}
+
+.hud-header p {
+  font-size: 11.5px;
+  color: #516072;
+  margin-top: 2px;
+}
+
+/* Toolbar Controls */
+.hud-controls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 14px;
+  box-shadow: 0 10px 32px rgba(15, 25, 40, 0.12);
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1f2b3a;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.hud-btn:hover {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(30, 50, 80, 0.12);
+}
+
+.hud-btn:active {
+  transform: scale(0.97);
+}
+
+.hud-btn.active {
+  background: #1d3557;
+  color: #ffffff;
+  border-color: #1d3557;
+}
+
+.hud-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(20, 32, 52, 0.12);
+  margin: 0 2px;
+}
+
+/* Info card (bottom-left) */
+.hud-specs {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 30px rgba(15, 25, 40, 0.08);
+  font-size: 11px;
+  color: #3f4f63;
+  line-height: 1.55;
+}
+
+.hud-specs strong {
+  color: #131c28;
+  font-weight: 600;
+}
+
+/* Projected 3D Room Labels */
+#labels-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.25s ease;
+}
+
+#labels-layer.hidden {
+  opacity: 0;
+}
+
+/* Keep camera interaction off the DOM layout path; labels are repositioned on settle. */
+#labels-layer.motion-hidden {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+.room-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(18, 26, 38, 0.76);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.room-label .dim {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(226, 234, 246, 0.85);
+  text-transform: none;
+  margin-top: 1px;
+}
+
+.room-label.exterior {
+  background: rgba(34, 62, 46, 0.72);
+}
+
+@media (max-width: 720px) {
+  .hud-specs { display: none; }
+  .hud-controls {
+    bottom: 12px;
+    padding: 5px;
+    gap: 3px;
+    max-width: 96vw;
+    overflow-x: auto;
+  }
+  .hud-btn {
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+}
+
+
+body.walkthrough-mode .hud-header,
+body.walkthrough-mode .hud-specs {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#walk-hint {
+  position: fixed;
+  left: 50%;
+  top: 18px;
+  transform: translate(-50%, -8px);
+  z-index: 25;
+  padding: 9px 16px;
+  border-radius: 10px;
+  color: #fff;
+  background: rgba(18, 26, 38, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#walk-hint.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#walk-rooms {
+  position: fixed;
+  left: 50%;
+  top: 60px;
+  transform: translate(-50%, -6px);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 24px rgba(15, 25, 40, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#walk-rooms.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.walk-room-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #1f2b3a;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.walk-room-btn:hover {
+  background: rgba(29, 53, 87, 0.10);
+}
+
+.walk-room-btn.active {
+  background: #1d3557;
+  color: #fff;
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ground Floor Plan — Interactive Architectural Visualization</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <div class="hud-header">
+    <h1>Ground Floor Plan — Interactive 3D</h1>
+    <p>Plan-based layout · Door sizes and wall heights are inferred where not dimensioned</p>
+  </div>
+
+  <div class="hud-specs">
+    <div><strong>Plot:</strong> 53'-4½" W × 56'-8½" N × 52'-5½" S × ~43' E</div>
+    <div><strong>Controls:</strong> Drag orbit · Arrows/WASD · V Walkthrough</div>
+  </div>
+
+  <div class="hud-controls">
+    <button id="btn-reset" class="hud-btn" title="Reset to default bird's-eye view">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      Reset Camera
+    </button>
+    <div class="hud-divider"></div>
+    <button id="btn-labels" class="hud-btn active" title="Toggle room name labels">Labels</button>
+    <button id="btn-top" class="hud-btn" title="Switch to top-down plan view">Top View</button>
+    <button id="btn-angle" class="hud-btn" title="Switch to low architectural perspective">Low Angle</button>
+    <div class="hud-divider"></div>
+    <button id="btn-walk" class="hud-btn" title="Enter first-person walkthrough">Walkthrough</button>
+    <button id="btn-sun" class="hud-btn" title="Morning sunlight" disabled>Sun: Morning</button>
+  </div>
+
+  <div id="walk-hint">W/S walk · A/D strafe · ←→ turn · F door · Drag to look · Shift faster · Esc exit</div>
+  <div id="walk-rooms">
+    <button class="walk-room-btn" data-spot="entry">Entry</button>
+    <button class="walk-room-btn active" data-spot="drawing">Drawing Room</button>
+    <button class="walk-room-btn" data-spot="lounge">Lounge</button>
+    <button class="walk-room-btn" data-spot="kitchen">Kitchen</button>
+    <button class="walk-room-btn" data-spot="bed1">Bed 1</button>
+    <button class="walk-room-btn" data-spot="bed2">Bed 2</button>
+    <button class="walk-room-btn" data-spot="lawn">Lawn</button>
+  </div>
+
+  <div id="loading-overlay">
+    <div class="loader-card">
+      <div class="loader-title">Building 3D Residence</div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+      <div id="loader-status" class="loader-sub">Loading HDRI environment &amp; PBR materials…</div>
+    </div>
+  </div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('loader-status').innerHTML =
+        'Please open this app via the local server:<br><strong>http://127.0.0.1:8085</strong> (or run <strong>start-preview.bat</strong>).';
+      document.getElementById('progress-fill').style.width = '100%';
+      document.getElementById('progress-fill').style.background = '#c0392b';
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
